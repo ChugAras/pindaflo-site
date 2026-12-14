@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <style>
+    :root{font-family:Arial,sans-serif;color:#243128;background:#f5f7f4}
+    *{box-sizing:border-box}body{margin:0;padding:24px}
+    main{max-width:980px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    h1{font-size:26px;margin:0}.muted{color:#69766d}.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;margin-top:22px}
+    .card{background:white;border:1px solid #e1e8e1;border-radius:16px;padding:14px;box-shadow:0 2px 8px #18351a0a}
+    .photo{width:100%;height:220px;object-fit:cover;border-radius:10px;background:#edf1ed}
+    .name{font-size:19px;font-weight:700;margin:12px 0 4px}.date{font-size:12px;color:#778178}
+    select,button{font:inherit;border-radius:9px;padding:10px;border:1px solid #d5ded5}
+    select{width:100%;margin:12px 0;background:white}button{cursor:pointer;font-weight:700}
+    .actions{display:flex;gap:8px}.approve{background:#267443;color:white;border-color:#267443;flex:1}.reject{background:white;color:#a52e2e;border-color:#e4caca}
+    .refresh{background:white}.message{margin:18px 0;padding:12px;border-radius:10px;background:#eaf3eb}
+    .empty{background:white;padding:28px;border-radius:14px;text-align:center;color:#69766d}
+    button:disabled{opacity:.55;cursor:wait}
+    @media(max-width:520px){body{padding:14px}.photo{height:190px}}
+  </style>
+</head>
+<body>
+<main>
+  <div class="top"><div><h1>🐾 Pindaflo – Foto's beheren</h1><p class="muted">Bekijk inzendingen, kies een categorie en keur ze goed.</p></div><button class="refresh" onclick="load()">Vernieuwen ↻</button></div>
+  <div id="message" aria-live="polite"></div>
+  <div id="list" class="list"><div class="empty">Inzendingen laden…</div></div>
+</main>
+<script>
+  let categories = [];
+  function showMessage(text, error){const el=document.getElementById("message");el.className="message";el.style.background=error?"#faeaea":"#eaf3eb";el.textContent=text;}
+  function esc(value){return String(value||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+  function load(){
+    document.getElementById("list").innerHTML='<div class="empty">Inzendingen laden…</div>';
+    google.script.run.withSuccessHandler(render).withFailureHandler(e=>showMessage(e.message||String(e),true)).listSubmissions();
+  }
+  function render(data){
+    categories=data.categories||[];
+    const list=document.getElementById("list");
+    if(!data.submissions.length){list.innerHTML='<div class="empty">🎉 Geen nieuwe inzendingen. Je bent helemaal bij!</div>';return;}
+    list.innerHTML=data.submissions.map(item=>{
+      const options=categories.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");
+      const image=item.photoUrl?'<img class="photo" src="'+esc(item.photoUrl)+'" alt="Foto van '+esc(item.name)+'">':'<div class="empty">Geen voorbeeldfoto beschikbaar</div>';
+      return '<article class="card" data-row="'+item.row+'">'+image+'<div class="name">'+esc(item.name)+'</div><div class="date">'+esc(item.timestamp)+'</div><select aria-label="Categorie voor '+esc(item.name)+'"><option value="">Kies categorie…</option>'+options+'</select><div class="actions"><button class="approve" onclick="approve('+item.row+',this)">Goedkeuren</button><button class="reject" onclick="reject('+item.row+',this)">Afwijzen</button></div></article>';
+    }).join("");
+  }
+  function approve(row,button){
+    const card=button.closest(".card"),category=card.querySelector("select").value;
+    if(!category){showMessage("Kies eerst een categorie.",true);return;}
+    button.disabled=true;button.textContent="Bezig…";
+    google.script.run.withSuccessHandler(result=>{showMessage(result.name+" is goedgekeurd voor "+result.category+".");load();}).withFailureHandler(e=>{button.disabled=false;button.textContent="Goedkeuren";showMessage(e.message||String(e),true);}).approveSubmission(row,category);
+  }
+  function reject(row,button){
+    if(!confirm("Weet je zeker dat je deze foto wilt afwijzen?"))return;
+    button.disabled=true;button.textContent="Bezig…";
+    google.script.run.withSuccessHandler(()=>{showMessage("Inzending afgewezen.");load();}).withFailureHandler(e=>{button.disabled=false;button.textContent="Afwijzen";showMessage(e.message||String(e),true);}).rejectSubmission(row);
+  }
+  load();
+</script>
+</body></html>
