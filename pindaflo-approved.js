@@ -18,6 +18,10 @@
   window.pindafloReceiveApproved = function (items) {
     var matching = (items || []).filter(function (item) { return item.category === category; });
     if (!matching.length) { host.hidden = true; return; }
+    host.hidden = false;
+    var style = document.createElement("style");
+    style.textContent = ".pindaflo-approved-grid{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}.pindaflo-approved-card{display:inline-block;width:min(260px,100%);margin:0;padding:10px;border:1px solid #ddd;border-radius:12px;background:#fff}.pindaflo-approved-card img{display:block;width:100%;height:260px;object-fit:cover;border-radius:8px}.pindaflo-approved-card figcaption{padding:8px 2px;font-weight:bold}";
+    host.appendChild(style);
     var heading = document.createElement("h2");
     heading.textContent = "Nieuw op Pindaflo";
     host.appendChild(heading);
