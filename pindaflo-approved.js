@@ -64,16 +64,14 @@
     });
   };
 
-  var script = document.createElement("script");
+var script = document.createElement("script");
 
-  script.src = FEED_URL +
-    (FEED_URL.indexOf("?") === -1 ? "?" : "&") +
-    "callback=pindafloReceiveApproved";
+script.src = FEED_URL + "?callback=pindafloReceiveApproved";
 
-  script.onerror = function () {
-    console.error("Goedgekeurde foto's konden niet worden geladen.");
-  };
+script.onerror = function () {
+  console.error("Goedgekeurde foto's konden niet worden geladen.");
+};
 
-  document.head.appendChild(script);
+document.head.appendChild(script);
 
 })();
