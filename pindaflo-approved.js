@@ -19,7 +19,7 @@
   if (!category || FEED_URL.indexOf("https://") !== 0) return;
 
   // Zoek de bestaande fotogalerij op basis van de eerste foto.
-  var firstPhoto = document.querySelector(".container");
+  var gallery = document.querySelector(".photo-gallery");
 
   if (!firstPhoto || !firstPhoto.parentNode) return;
 
