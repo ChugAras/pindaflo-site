@@ -27,11 +27,10 @@
     });
 
     if (!matching.length) {
-      host.hidden = true;
-      return;
-    }
-
-    host.hidden = false;
+  host.style.display = "none";
+  return;
+}
+host.style.display = "contents";
 
     matching.forEach(function (item) {
       var container = document.createElement("div");
