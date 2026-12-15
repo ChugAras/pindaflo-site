@@ -1,3 +1,4 @@
+
 (function () {
   "use strict";
 
@@ -14,32 +15,38 @@
 
   var file = window.location.pathname.split("/").pop().toLowerCase();
   var category = pageToCategory[file];
-  var host = document.getElementById("pindaflo-approved-gallery");
 
-  if (!category || !host || FEED_URL.indexOf("https://") !== 0) return;
+  if (!category || FEED_URL.indexOf("https://") !== 0) return;
+
+  // Zoek de bestaande fotogalerij op basis van de eerste foto.
+  var firstPhoto = document.querySelector(".container");
+
+  if (!firstPhoto || !firstPhoto.parentNode) return;
+
+  var gallery = firstPhoto.parentNode;
 
   window.pindafloReceiveApproved = function (items) {
-    // Remove previously loaded approved photos
-    host.innerHTML = "";
+
+    // Verwijder eerder toegevoegde goedgekeurde foto's.
+    var oldPhotos = gallery.querySelectorAll(".pindaflo-approved");
+
+    oldPhotos.forEach(function (photo) {
+      photo.remove();
+    });
 
     var matching = (items || []).filter(function (item) {
       return item.category === category;
     });
 
-    if (!matching.length) {
-  host.style.display = "none";
-  return;
-}
-host.style.display = "contents";
-
     matching.forEach(function (item) {
+
       var container = document.createElement("div");
-      container.className = "container";
+      container.className = "container pindaflo-approved";
       container.style.display = "inline-block";
 
       var img = document.createElement("img");
       img.src = item.imageUrl;
-      img.alt = item.name;
+      img.alt = item.name || "";
       img.width = 400;
       img.height = 533;
       img.border = "0";
@@ -47,11 +54,13 @@ host.style.display = "contents";
 
       var name = document.createElement("div");
       name.className = "top-left";
-      name.textContent = item.name;
+      name.textContent = item.name || "";
 
       container.appendChild(img);
       container.appendChild(name);
-      host.appendChild(container);
+
+      // Voeg de foto toe aan dezelfde galerij als de bestaande foto's.
+      gallery.appendChild(container);
     });
   };
 
@@ -62,8 +71,9 @@ host.style.display = "contents";
     "callback=pindafloReceiveApproved";
 
   script.onerror = function () {
-    host.textContent = "Nieuwe foto's konden momenteel niet worden geladen.";
+    console.error("Goedgekeurde foto's konden niet worden geladen.");
   };
 
   document.head.appendChild(script);
+
 })();
