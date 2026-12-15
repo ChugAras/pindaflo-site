@@ -16,26 +16,21 @@
   var file = window.location.pathname.split("/").pop().toLowerCase();
   var category = pageToCategory[file];
 
-  if (!category || FEED_URL.indexOf("https://") !== 0) return;
-
-  // Zoek de bestaande fotogalerij op basis van de eerste foto.
   var gallery = document.querySelector(".photo-gallery");
 
-  if (!firstPhoto || !firstPhoto.parentNode) return;
-
-  var gallery = firstPhoto.parentNode;
+  if (!category || !gallery || FEED_URL.indexOf("https://") !== 0) {
+    console.error("Fotogalerij of categorie niet gevonden.");
+    return;
+  }
 
   window.pindafloReceiveApproved = function (items) {
 
-    // Verwijder eerder toegevoegde goedgekeurde foto's.
-    var oldPhotos = gallery.querySelectorAll(".pindaflo-approved");
-
-    oldPhotos.forEach(function (photo) {
+    gallery.querySelectorAll(".pindaflo-approved").forEach(function (photo) {
       photo.remove();
     });
 
     var matching = (items || []).filter(function (item) {
-      return item.category === category;
+      return String(item.category || "").trim() === category;
     });
 
     matching.forEach(function (item) {
@@ -59,19 +54,20 @@
       container.appendChild(img);
       container.appendChild(name);
 
-      // Voeg de foto toe aan dezelfde galerij als de bestaande foto's.
       gallery.appendChild(container);
     });
+
+    console.log("Goedgekeurde foto's geladen:", matching.length);
   };
 
-var script = document.createElement("script");
+  var script = document.createElement("script");
 
-script.src = FEED_URL + "?callback=pindafloReceiveApproved";
+  script.src = FEED_URL + "?callback=pindafloReceiveApproved";
 
-script.onerror = function () {
-  console.error("Goedgekeurde foto's konden niet worden geladen.");
-};
+  script.onerror = function () {
+    console.error("Goedgekeurde foto's konden niet worden geladen.");
+  };
 
-document.head.appendChild(script);
+  document.head.appendChild(script);
 
 })();
