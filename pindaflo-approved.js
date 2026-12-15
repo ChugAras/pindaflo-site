@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   // Vervang dit na publicatie van het aparte, alleen-lezen Apps Script met de /exec-URL.
-  var FEED_URL = "https://script.google.com/macros/s/AKfycbysPnZ7-dVSmREKLGhGgQtqYJI0cqTHgH-3o-DXAnwAjb_oZeBolpgNXAxDodQeJUGWag/exec";
+  var FEED_URL = "https://script.google.com/macros/s/AKfycbw2PaU8BPugHkUpHlUurjikYrSNYQ6FQJHogt72j3RatulVxhHcERSlO7-RESNk4roOjA/exec";
   var pageToCategory = {
     "hond.html": "Honden",
     "kat.html": "Katten",
